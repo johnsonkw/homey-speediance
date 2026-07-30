@@ -1,0 +1,51 @@
+{
+  "name": { "en": "Speediance Account" },
+  "class": "sensor",
+  "capabilities": [
+    "last_workout_name",
+    "last_workout_duration",
+    "last_workout_calories",
+    "last_workout_volume",
+    "workouts_this_week",
+    "volume_this_week"
+  ],
+  "platforms": ["local"],
+  "connectivity": ["cloud"],
+  "images": {
+    "small": "/drivers/account/assets/images/small.png",
+    "large": "/drivers/account/assets/images/large.png",
+    "xlarge": "/drivers/account/assets/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "login"
+    }
+  ],
+  "settings": [
+    {
+      "type": "group",
+      "label": { "en": "Connection" },
+      "children": [
+        {
+          "id": "region",
+          "type": "dropdown",
+          "label": { "en": "Region" },
+          "value": "global",
+          "values": [
+            { "id": "global", "label": { "en": "Global (api2.speediance.com)" } },
+            { "id": "eu", "label": { "en": "Europe (euapi.speediance.com)" } }
+          ]
+        },
+        {
+          "id": "poll_interval",
+          "type": "number",
+          "label": { "en": "Poll interval (minutes)" },
+          "value": 5,
+          "min": 1,
+          "max": 60,
+          "units": { "en": "min" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "number",
+  "title": { "en": "Last workout volume" },
+  "units": { "en": "kg" },
+  "decimals": 0,
+  "insights": true,
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

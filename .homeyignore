@@ -1,0 +1,14 @@
+# Files excluded from the published app package (keeps it lean).
+# The Homey runtime provides the `homey` module and the app has no runtime
+# dependencies, so node_modules and all dev/build tooling are excluded.
+node_modules/
+scripts/
+.git/
+.github/
+.vscode/
+*.ts
+tsconfig.json
+.eslintrc.json
+.gitignore
+README.md
+package-lock.json

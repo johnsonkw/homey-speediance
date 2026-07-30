@@ -1,0 +1,37 @@
+{
+  "title": { "en": "A workout ended" },
+  "titleFormatted": { "en": "A workout ended" },
+  "hint": { "en": "Triggers when a newly completed Speediance workout is detected." },
+  "tokens": [
+    {
+      "name": "name",
+      "type": "string",
+      "title": { "en": "Workout" },
+      "example": { "en": "Full Body Strength" }
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "title": { "en": "Duration (min)" },
+      "example": 42.5
+    },
+    {
+      "name": "calories",
+      "type": "number",
+      "title": { "en": "Calories (kcal)" },
+      "example": 310
+    },
+    {
+      "name": "volume",
+      "type": "number",
+      "title": { "en": "Volume (kg)" },
+      "example": 5400
+    },
+    {
+      "name": "energy",
+      "type": "number",
+      "title": { "en": "Energy" },
+      "example": 13336
+    }
+  ]
+}

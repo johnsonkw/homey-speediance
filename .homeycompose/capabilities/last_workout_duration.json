@@ -1,0 +1,10 @@
+{
+  "type": "number",
+  "title": { "en": "Last workout duration" },
+  "units": { "en": "min" },
+  "decimals": 1,
+  "insights": true,
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

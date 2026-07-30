@@ -1,0 +1,279 @@
+<!--
+  Custom Speediance pairing view: one screen to log in and add the account.
+  Replaces the default login_credentials + list_devices + add_devices templates
+  (which showed confusing duplicate "Continue"/"Log in" buttons).
+-->
+<style>
+  :root {
+    --brand: #00c2a8;
+    --brand-dark: #00897b;
+    --ink: #1c2529;
+    --muted: #6b7b82;
+    --line: #dfe6e9;
+    --danger: #d64545;
+    --danger-bg: #fdeaea;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 24px 20px 32px;
+  }
+
+  .badge {
+    width: 68px;
+    height: 68px;
+    margin: 8px auto 18px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0, 194, 168, 0.35);
+  }
+  .badge svg { width: 40px; height: 40px; }
+
+  h1 {
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    margin: 0 0 6px;
+    letter-spacing: -0.2px;
+  }
+  .sub {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+    text-align: center;
+    margin: 0 auto 22px;
+    max-width: 320px;
+  }
+
+  .field { margin-bottom: 14px; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0 0 6px 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  input, select {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    font-size: 15px;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input::placeholder { color: #a9b6bc; }
+  input:focus, select:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(0, 194, 168, 0.18);
+  }
+  select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%236b7b82' d='M1 1l5 5 5-5'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 34px;
+  }
+
+  .row { display: flex; gap: 10px; align-items: flex-end; }
+  .row .field { flex: 1; margin-bottom: 0; }
+
+  .error {
+    display: none;
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .error.show { display: block; }
+
+  button.connect {
+    width: 100%;
+    height: 50px;
+    margin-top: 20px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--brand);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background 0.15s ease, transform 0.05s ease;
+  }
+  button.connect:hover { background: #00b49b; }
+  button.connect:active { transform: scale(0.99); }
+  button.connect:disabled { background: #9fd8ce; cursor: default; }
+
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255, 255, 255, 0.45);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  button.connect.loading .spinner { display: inline-block; }
+  button.connect.loading .label { opacity: 0.9; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .note {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    text-align: center;
+    margin: 18px auto 0;
+    max-width: 340px;
+  }
+
+  .advanced {
+    margin-top: 16px;
+    text-align: center;
+  }
+  .advanced summary {
+    font-size: 13px;
+    color: var(--brand-dark);
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+  }
+  .advanced summary::-webkit-details-marker { display: none; }
+  .advanced[open] summary { margin-bottom: 12px; }
+</style>
+
+<div class="wrap">
+  <div class="badge">
+    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill="#fff">
+      <rect x="180" y="241" width="152" height="30" rx="15"/>
+      <rect x="146" y="176" width="36" height="160" rx="16"/>
+      <rect x="330" y="176" width="36" height="160" rx="16"/>
+      <rect x="104" y="200" width="34" height="112" rx="16"/>
+      <rect x="374" y="200" width="34" height="112" rx="16"/>
+      <rect x="80" y="222" width="20" height="68" rx="10"/>
+      <rect x="412" y="222" width="20" height="68" rx="10"/>
+    </svg>
+  </div>
+
+  <h1>Connect Speediance</h1>
+  <p class="sub">Sign in with your Speediance account to track your Gym Monster workouts in Homey.</p>
+
+  <div id="error" class="error"></div>
+
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" type="email" inputmode="email" autocomplete="username"
+           placeholder="you@example.com" autocapitalize="none" spellcheck="false" />
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Your password" />
+  </div>
+
+  <details class="advanced">
+    <summary>Advanced</summary>
+    <div class="field">
+      <label for="region">Server region</label>
+      <select id="region">
+        <option value="global">Global</option>
+        <option value="eu">Europe</option>
+      </select>
+    </div>
+  </details>
+
+  <button id="connect" class="connect" type="button">
+    <span class="spinner"></span>
+    <span class="label">Connect</span>
+  </button>
+
+  <p class="note">Your credentials are sent directly to Speediance and the login token is stored only on your Homey.</p>
+</div>
+
+<script type="application/javascript">
+  function onHomeyReady(Homey) {
+    var emailEl = document.getElementById('email');
+    var passwordEl = document.getElementById('password');
+    var regionEl = document.getElementById('region');
+    var errorEl = document.getElementById('error');
+    var button = document.getElementById('connect');
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.add('show');
+    }
+    function clearError() {
+      errorEl.textContent = '';
+      errorEl.classList.remove('show');
+    }
+    function setLoading(on) {
+      button.disabled = on;
+      button.classList.toggle('loading', on);
+      button.querySelector('.label').textContent = on ? 'Connecting…' : 'Connect';
+    }
+
+    function connect() {
+      clearError();
+      var email = emailEl.value.trim();
+      var password = passwordEl.value;
+      var region = regionEl.value;
+
+      if (!email || !password) {
+        showError('Please enter your email and password.');
+        return;
+      }
+
+      setLoading(true);
+      Homey.emit('login', { username: email, password: password, region: region }, function (err, device) {
+        if (err) {
+          setLoading(false);
+          showError(typeof err === 'string' ? err : (err && err.message) || 'Could not connect. Please try again.');
+          return;
+        }
+        Homey.createDevice(device)
+          .then(function () { Homey.done(); })
+          .catch(function (e) {
+            setLoading(false);
+            showError((e && e.message) || 'Could not add the device.');
+          });
+      });
+    }
+
+    button.addEventListener('click', connect);
+    passwordEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') connect();
+    });
+    emailEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') passwordEl.focus();
+    });
+
+    Homey.ready();
+  }
+</script>

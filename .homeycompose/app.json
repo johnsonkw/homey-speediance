@@ -1,0 +1,25 @@
+{
+  "id": "ai.stax.speediance",
+  "version": "1.0.0",
+  "compatibility": ">=12.0.0",
+  "sdk": 3,
+  "platforms": ["local"],
+  "name": {
+    "en": "Speediance"
+  },
+  "description": {
+    "en": "Connect and track your Speediance Gym Monster workouts."
+  },
+  "category": ["appliances"],
+  "permissions": [],
+  "brandColor": "#00C2A8",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Kyle Johnson",
+    "email": "kyle.johnson2719@gmail.com"
+  }
+}

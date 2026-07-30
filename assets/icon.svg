@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Dumbbell mark: center bar + stacked plates + end caps (symmetric). -->
+  <!-- fill is set per-shape (not on <g>) so Homey's mask-based app badge renders it. -->
+  <rect x="180" y="241" width="152" height="30" rx="15" fill="#000000"/>
+  <rect x="146" y="176" width="36" height="160" rx="16" fill="#000000"/>
+  <rect x="330" y="176" width="36" height="160" rx="16" fill="#000000"/>
+  <rect x="104" y="200" width="34" height="112" rx="16" fill="#000000"/>
+  <rect x="374" y="200" width="34" height="112" rx="16" fill="#000000"/>
+  <rect x="80"  y="222" width="20" height="68"  rx="10" fill="#000000"/>
+  <rect x="412" y="222" width="20" height="68"  rx="10" fill="#000000"/>
+</svg>
