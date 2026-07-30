@@ -1,5 +1,8 @@
 {
   "1.0.0": {
     "en": "Initial release. Connect your Speediance account to track Gym Monster workouts: last workout duration, calories and volume, plus weekly totals — all charted in Homey Insights. Includes a Flow trigger that fires when a workout ends."
+  },
+  "1.0.1": {
+    "en": "bug: fixed issue in connect flow"
   }
 }
