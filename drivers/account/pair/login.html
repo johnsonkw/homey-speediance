@@ -217,85 +217,61 @@
   <p class="note">Your credentials are sent directly to Speediance and the login token is stored only on your Homey.</p>
 </div>
 
-<script type="text/javascript">
-  function onHomeyReady(Homey) {
-    var emailEl = document.getElementById('email');
-    var passwordEl = document.getElementById('password');
-    var regionEl = document.getElementById('region');
-    var errorEl = document.getElementById('error');
-    var button = document.getElementById('connect');
+<script type="application/javascript">
+  // In Homey pair views the global `Homey` is available directly — no
+  // onHomeyReady wrapper / Homey.ready() (that pattern is for settings pages).
+  Homey.setTitle('Connect Speediance');
 
-    function showError(msg) {
-      errorEl.textContent = msg;
-      errorEl.classList.add('show');
-    }
-    function clearError() {
-      errorEl.textContent = '';
-      errorEl.classList.remove('show');
-    }
-    function setLoading(on) {
-      button.disabled = on;
-      button.classList.toggle('loading', on);
-      button.querySelector('.label').textContent = on ? 'Connecting…' : 'Connect';
-    }
+  var emailEl = document.getElementById('email');
+  var passwordEl = document.getElementById('password');
+  var regionEl = document.getElementById('region');
+  var errorEl = document.getElementById('error');
+  var button = document.getElementById('connect');
 
-    function addDevice(device) {
-      Homey.createDevice(device)
-        .then(function () { Homey.done(); })
-        .catch(function (e) {
-          setLoading(false);
-          showError((e && e.message) || 'Could not add the device.');
-        });
-    }
-
-    function connect() {
-      clearError();
-      var email = emailEl.value.trim();
-      var password = passwordEl.value;
-      var region = regionEl.value;
-
-      if (!email || !password) {
-        showError('Please enter your email and password.');
-        return;
-      }
-
-      setLoading(true);
-      var handled = false;
-      function onError(err) {
-        if (handled) return;
-        handled = true;
-        setLoading(false);
-        showError(typeof err === 'string' ? err : (err && err.message) || 'Could not connect. Please try again.');
-      }
-      function onSuccess(device) {
-        if (handled) return;
-        handled = true;
-        addDevice(device);
-      }
-
-      // Support both the Promise and callback forms of Homey.emit across SDK versions.
-      try {
-        var maybePromise = Homey.emit('connect', { username: email, password: password, region: region },
-          function (err, device) {
-            if (err) return onError(err);
-            onSuccess(device);
-          });
-        if (maybePromise && typeof maybePromise.then === 'function') {
-          maybePromise.then(onSuccess, onError);
-        }
-      } catch (e) {
-        onError(e);
-      }
-    }
-
-    button.addEventListener('click', connect);
-    passwordEl.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') connect();
-    });
-    emailEl.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') passwordEl.focus();
-    });
-
-    Homey.ready();
+  function showError(msg) {
+    errorEl.textContent = msg;
+    errorEl.classList.add('show');
   }
+  function clearError() {
+    errorEl.textContent = '';
+    errorEl.classList.remove('show');
+  }
+  function setLoading(on) {
+    button.disabled = on;
+    button.classList.toggle('loading', on);
+    button.querySelector('.label').textContent = on ? 'Connecting…' : 'Connect';
+  }
+
+  function connect() {
+    clearError();
+    var email = emailEl.value.trim();
+    var password = passwordEl.value;
+    var region = regionEl.value;
+
+    if (!email || !password) {
+      showError('Please enter your email and password.');
+      return;
+    }
+
+    setLoading(true);
+    Homey.emit('connect', { username: email, password: password, region: region })
+      .then(function (device) {
+        return Homey.createDevice(device);
+      })
+      .then(function () {
+        Homey.done();
+      })
+      .catch(function (err) {
+        setLoading(false);
+        showError((err && err.message) || (typeof err === 'string' ? err : 'Could not connect. Please try again.'));
+      });
+  }
+
+  button.addEventListener('click', connect);
+  passwordEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') connect();
+  });
+  emailEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') passwordEl.focus();
+  });
 </script>

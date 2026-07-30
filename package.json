@@ -1,6 +1,6 @@
 {
   "name": "johnsonkw.speediance",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "app.js",
   "description": "Connect and track your Speediance Gym Monster workouts in Homey.",
   "scripts": {
