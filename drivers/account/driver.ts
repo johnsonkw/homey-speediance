@@ -20,7 +20,9 @@ module.exports = class SpeedianceDriver extends Homey.Driver {
   async onPair(session: Homey.Driver.PairSession): Promise<void> {
     // Single custom view (drivers/account/pair/login.html) collects the
     // credentials + region, then creates the device from the returned descriptor.
-    session.setHandler('login', async (data: LoginData) => {
+    // Event is named 'connect' (not 'login') to avoid Homey's built-in
+    // login_credentials handling of the 'login' event.
+    session.setHandler('connect', async (data: LoginData) => {
       const region: Region = data.region === 'eu' ? 'eu' : 'global';
       const client = new SpeedianceClient(region);
       client.logger = (...args: unknown[]) => this.log('[pair]', ...args);

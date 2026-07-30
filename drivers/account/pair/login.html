@@ -217,7 +217,7 @@
   <p class="note">Your credentials are sent directly to Speediance and the login token is stored only on your Homey.</p>
 </div>
 
-<script type="application/javascript">
+<script type="text/javascript">
   function onHomeyReady(Homey) {
     var emailEl = document.getElementById('email');
     var passwordEl = document.getElementById('password');
@@ -239,6 +239,15 @@
       button.querySelector('.label').textContent = on ? 'Connecting…' : 'Connect';
     }
 
+    function addDevice(device) {
+      Homey.createDevice(device)
+        .then(function () { Homey.done(); })
+        .catch(function (e) {
+          setLoading(false);
+          showError((e && e.message) || 'Could not add the device.');
+        });
+    }
+
     function connect() {
       clearError();
       var email = emailEl.value.trim();
@@ -251,19 +260,32 @@
       }
 
       setLoading(true);
-      Homey.emit('login', { username: email, password: password, region: region }, function (err, device) {
-        if (err) {
-          setLoading(false);
-          showError(typeof err === 'string' ? err : (err && err.message) || 'Could not connect. Please try again.');
-          return;
-        }
-        Homey.createDevice(device)
-          .then(function () { Homey.done(); })
-          .catch(function (e) {
-            setLoading(false);
-            showError((e && e.message) || 'Could not add the device.');
+      var handled = false;
+      function onError(err) {
+        if (handled) return;
+        handled = true;
+        setLoading(false);
+        showError(typeof err === 'string' ? err : (err && err.message) || 'Could not connect. Please try again.');
+      }
+      function onSuccess(device) {
+        if (handled) return;
+        handled = true;
+        addDevice(device);
+      }
+
+      // Support both the Promise and callback forms of Homey.emit across SDK versions.
+      try {
+        var maybePromise = Homey.emit('connect', { username: email, password: password, region: region },
+          function (err, device) {
+            if (err) return onError(err);
+            onSuccess(device);
           });
-      });
+        if (maybePromise && typeof maybePromise.then === 'function') {
+          maybePromise.then(onSuccess, onError);
+        }
+      } catch (e) {
+        onError(e);
+      }
     }
 
     button.addEventListener('click', connect);
