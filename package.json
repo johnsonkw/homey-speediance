@@ -1,5 +1,5 @@
 {
-  "name": "ai.stax.speediance",
+  "name": "johnsonkw.speediance",
   "version": "1.0.0",
   "main": "app.js",
   "description": "Connect and track your Speediance Gym Monster workouts in Homey.",
